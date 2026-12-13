@@ -6,5 +6,10 @@
     "build": "tsc && node build.mjs",
     "check": "tsc --noEmit"
   },
-  "devDependencies": { "typescript": "^5.6.0 || ^7.0.0" }
+  "devDependencies": {
+    "typescript": "^5.6.0 || ^7.0.0"
+  },
+  "dependencies": {
+    "mongodb": "^6.12.0"
+  }
 }
