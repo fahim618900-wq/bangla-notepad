@@ -1,7 +1,7 @@
 /* .tmp/ এর কম্পাইল করা ফাইল + CSS মিলিয়ে একটি HTML বানায়, যা সরাসরি ফোনে খোলা যায় */
 import { readFileSync, writeFileSync, copyFileSync, readdirSync } from 'node:fs';
 
-const order = ['types', 'config', 'state', 'canvas', 'templates', 'ui', 'gestures', 'export', 'main'];
+const order = ['types', 'config', 'state', 'canvas', 'templates', 'ui', 'gestures', 'export', 'cloud', 'main'];
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const js = order.map((n) => read(`.tmp/${n}.js`).replace(/^"use strict";\s*/m, '')).join('\n');
 const html = read('src/index.html')
