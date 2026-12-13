@@ -169,7 +169,7 @@ async function cloudLogout() {
 }
 function setupCloudUI() {
   $("accountBtn").addEventListener("click", () => {
-    $("accountDialog").showModal();
+    $<HTMLDialogElement>("accountDialog").showModal();
     void cloudCheckSession();
   });
   $("cloudModeToggle").addEventListener("click", () =>
