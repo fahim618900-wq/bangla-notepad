@@ -1,8 +1,8 @@
-let cloudUser = null;
-let cloudMode = "login";
+let cloudUser: { id: string; name: string; email: string } | null = null;
+let cloudMode: "login" | "register" = "login";
 let currentCloudId = null;
 
-async function cloudRequest(path, options = {}) {
+async function cloudRequest(path: string, options: RequestInit = {}): Promise<any> {
   const response = await fetch(path, {
     ...options,
     credentials: "same-origin",
@@ -93,7 +93,7 @@ async function cloudSubmitAuth(event) {
   const submit = $("cloudSubmit");
   submit.disabled = true;
   try {
-    const payload = {
+    const payload: Record<string, string> = {
       email: $("cloudEmail").value.trim(),
       password: $("cloudPassword").value,
     };
