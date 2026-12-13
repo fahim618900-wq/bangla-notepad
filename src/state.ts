@@ -48,6 +48,14 @@ class Store {
     this.persist();
   }
 
+  load(snapshot: Settings): void {
+    this.data = { ...snapshot };
+    this.past = [];
+    this.future = [];
+    this.last = JSON.stringify(this.data);
+    this.persist();
+  }
+
   persist(): void {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(this.data)); } catch { /* উপেক্ষা */ }
   }
