@@ -12,19 +12,19 @@ async function cloudRequest(path: string, options: RequestInit = {}): Promise<an
   if (!response.ok) throw new Error(data.error || "অনুরোধটি সম্পন্ন হয়নি।");
   return data;
 }
-function cloudStatus(message, error = false) {
+function cloudStatus(message: string, error = false) {
   const el = $("cloudStatus");
   el.textContent = message;
   el.dataset.error = error ? "true" : "false";
 }
-function cloudModeSet(mode) {
+function cloudModeSet(mode: "login" | "register") {
   cloudMode = mode;
   $("cloudNameField").hidden = mode !== "register";
   $("cloudSubmit").textContent = mode === "register" ? "অ্যাকাউন্ট তৈরি" : "লগইন";
   $("cloudModeToggle").textContent = mode === "register" ? "আগে থেকেই অ্যাকাউন্ট আছে? লগইন" : "নতুন অ্যাকাউন্ট তৈরি করুন";
   cloudStatus("");
 }
-function blobToDataUrl(blob) {
+function blobToDataUrl(blob: Blob) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
@@ -32,7 +32,7 @@ function blobToDataUrl(blob) {
     reader.readAsDataURL(blob);
   });
 }
-function dataUrlToBlob(value) {
+function dataUrlToBlob(value: string) {
   const [meta, data] = value.split(",");
   const mime = (meta.match(/^data:(.*?);base64$/) || [])[1] || "image/png";
   const binary = atob(data);
@@ -71,7 +71,7 @@ async function cloudRefreshDesigns() {
       list.appendChild(item);
     }
   } catch (error) {
-    cloudStatus(error.message, true);
+    cloudStatus((error as Error).message, true);
   }
 }
 async function cloudRenderUser() {
@@ -88,7 +88,7 @@ async function cloudCheckSession() {
   } catch { cloudUser = null; }
   await cloudRenderUser();
 }
-async function cloudSubmitAuth(event) {
+async function cloudSubmitAuth(event: SubmitEvent) {
   event.preventDefault();
   const submit = $("cloudSubmit");
   submit.disabled = true;
@@ -130,7 +130,7 @@ async function cloudSaveDesign() {
     cloudStatus(error.message, true);
   } finally { button.disabled = false; }
 }
-async function cloudLoadDesign(id) {
+async function cloudLoadDesign(id: string) {
   try {
     const { design } = await cloudRequest("/api/designs/" + id);
     store.load({ ...DEFAULTS, ...design.settings });
@@ -149,7 +149,7 @@ async function cloudLoadDesign(id) {
     cloudStatus("ডিজাইনটি খোলা হয়েছে।");
   } catch (error) { cloudStatus(error.message, true); }
 }
-async function cloudDeleteDesign(id) {
+async function cloudDeleteDesign(id: string) {
   if (!window.confirm("এই সংরক্ষিত ডিজাইনটি মুছে ফেলবেন?")) return;
   try {
     await cloudRequest("/api/designs/" + id, { method: "DELETE" });
