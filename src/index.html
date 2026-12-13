@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="ছবি আর লেখা দিয়ে সুন্দর বাংলা নিউজ পোস্ট তৈরি করুন">
+<title>নিউজ পোস্ট স্টুডিও</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;800&family=Atma:wght@400;700&family=Baloo+Da+2:wght@400;700;800&family=Galada&family=Hind+Siliguri:wght@400;500;700&family=Mina:wght@400;700&family=Mukta:wght@400;700;800&family=Noto+Sans+Bengali:wght@400;700;800&family=Noto+Serif+Bengali:wght@400;700;800&family=Tiro+Bangla&display=swap" rel="stylesheet">
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+ <div><button type="button" class="ib" id="mode" aria-label="ডার্ক মোড" title="ডার্ক মোড"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></button><button type="button" class="ib" id="undo" aria-label="আনডু" title="আনডু"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button type="button" class="ib" id="redo" aria-label="রিডু" title="রিডু"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button></div>
+ <h1 id="title" aria-live="polite">স্টাইল</h1>
+ <div><button type="button" class="ib" id="help" aria-label="কীভাবে ব্যবহার করবেন" title="কীভাবে ব্যবহার করবেন"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></button><button type="button" class="ib" id="sh" aria-label="শেয়ার" title="শেয়ার"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg></button><button type="button" class="ib save" id="dl" aria-label="ডাউনলোড" title="ডাউনলোড"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 20h16"/></svg></button></div>
+</header>
+
+<main class="stage">
+ <canvas id="cv" width="1080" height="1080" tabindex="0" role="img" aria-label="পোস্টের প্রিভিউ। তীর বোতামে লেখা সরান"></canvas>
+ <button type="button" class="pick" id="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>ছবি বেছে নিন</button>
+</main>
+
+<div class="drawer" id="drawer">
+ <section class="pane" id="p-style" aria-label="স্টাইল"><div class="strip" id="tpls"></div></section>
+ <section class="pane" id="p-filter" aria-label="ফিল্টার"><div class="strip" id="filters"></div></section>
+ <section class="pane" id="p-text" aria-label="লেখা">
+  <div class="strip" id="fields"></div>
+  <textarea id="edit" rows="3"></textarea>
+  <button type="button" class="chip" id="today">আজকের তারিখ বসান</button>
+ </section>
+ <section class="pane" id="p-font" aria-label="ফন্ট">
+  <div class="strip" id="fonts"></div>
+  <div class="row"><span>ধরন</span><div class="seg" role="group" aria-label="ধরন" data-k="bold"><button type="button" data-val="700">মোটা</button><button type="button" data-val="400">সাধারণ</button></div></div>
+  <div class="row"><span>সাজানো</span><div class="seg" role="group" aria-label="সাজানো" data-k="align"><button type="button" data-val="left">বামে</button><button type="button" data-val="center">মাঝে</button><button type="button" data-val="right">ডানে</button></div></div>
+  <label class="row"><span>শিরোনাম</span><input type="range" data-k="fs" min="30" max="100"><em data-v="fs"></em></label>
+  <label class="row"><span>ছোট লেখা</span><input type="range" data-k="sm" min="70" max="160"><em data-v="sm"></em></label>
+  <label class="row"><span>পুরো ডিজাইন</span><input type="range" data-k="ts" min="50" max="140"><em data-v="ts"></em></label>
+ </section>
+ <section class="pane" id="p-color" aria-label="রং">
+  <div class="row"><span>লেখার রং</span><div class="sw" role="group" aria-label="লেখার রং" data-k="tc"><button type="button" data-val="#ffffff" style="background:#ffffff" aria-label="সাদা"></button><button type="button" data-val="#fff3c4" style="background:#fff3c4" aria-label="ক্রিম"></button><button type="button" data-val="#ffd23f" style="background:#ffd23f" aria-label="হলুদ"></button><button type="button" data-val="#0e1a55" style="background:#0e1a55" aria-label="নীল"></button><button type="button" data-val="#111111" style="background:#111111" aria-label="কালো"></button><label title="নিজের রং"><input type="color" aria-label="নিজের রং বেছে নিন"></label></div></div>
+  <div class="row"><span>ডিজাইনের রং</span><div class="sw" role="group" aria-label="ডিজাইনের রং" data-k="chip"><button type="button" data-val="#ffffff" style="background:#ffffff" aria-label="সাদা"></button><button type="button" data-val="#ffd23f" style="background:#ffd23f" aria-label="হলুদ"></button><button type="button" data-val="#ff9f43" style="background:#ff9f43" aria-label="কমলা"></button><button type="button" data-val="#e5383b" style="background:#e5383b" aria-label="লাল"></button><button type="button" data-val="#4fd1ff" style="background:#4fd1ff" aria-label="আকাশি"></button><button type="button" data-val="#ff6fa5" style="background:#ff6fa5" aria-label="গোলাপি"></button><button type="button" data-val="#5be584" style="background:#5be584" aria-label="সবুজ"></button><label title="নিজের রং"><input type="color" aria-label="নিজের রং বেছে নিন"></label></div></div>
+ </section>
+ <section class="pane" id="p-glass" aria-label="প্রভাব">
+  <label class="row"><span>ছবি গাঢ় করা</span><input type="range" data-k="dim" min="0" max="70"><em data-v="dim"></em></label>
+  <div id="panelOnly">
+   <div class="row"><span>কাচের রং</span><div class="seg" role="group" aria-label="কাচের রং" data-k="theme"><button type="button" data-val="light">হালকা</button><button type="button" data-val="dark">গাঢ়</button></div></div>
+   <div class="row"><span>প্যানেল</span><div class="seg" role="group" aria-label="প্যানেল" data-k="preset"><button type="button" data-val="s">ছোট</button><button type="button" data-val="m">মাঝারি</button><button type="button" data-val="l">বড়</button></div></div>
+   <label class="row"><span>উচ্চতা</span><input type="range" data-k="ph" min="20" max="60"><em data-v="ph"></em></label>
+   <label class="row"><span>ঝাপসা ভাব</span><input type="range" data-k="blur" min="6" max="48"><em data-v="blur"></em></label>
+   <label class="row"><span>স্বচ্ছতা</span><input type="range" data-k="op" min="0" max="60"><em data-v="op"></em></label>
+  </div>
+ </section>
+ <section class="pane" id="p-image" aria-label="ছবি ও মাপ">
+  <input type="file" id="file" accept="image/*" hidden><input type="file" id="camera" accept="image/*" capture="environment" hidden>
+  <div class="actions"><button type="button" class="chip" id="gallery">গ্যালারি</button><button type="button" class="chip" id="shoot">ক্যামেরা</button><button type="button" class="chip" id="nophoto">ছবি সরান</button></div>
+  <div class="row"><span>মাপ</span><div class="seg" role="group" aria-label="মাপ" data-k="size"><button type="button" data-val="1080,1080">১:১</button><button type="button" data-val="1080,1350">৪:৫</button><button type="button" data-val="1080,1920">৯:১৬</button><button type="button" data-val="1200,630">লিংক</button></div></div>
+  <label class="row"><span>জুম</span><input type="range" data-k="zm" min="100" max="250"><em data-v="zm"></em></label>
+  <label class="row"><span>ডানে-বামে</span><input type="range" data-k="ox" min="-100" max="100"><em></em></label>
+  <label class="row"><span>উপরে-নিচে</span><input type="range" data-k="oy" min="-100" max="100"><em></em></label>
+  <div class="row"><span>ফরম্যাট</span><div class="seg" role="group" aria-label="ফরম্যাট" data-k="fmt"><button type="button" data-val="png">PNG</button><button type="button" data-val="jpg">JPG</button></div></div>
+  <button type="button" class="chip" id="reset">সব রিসেট করুন</button>
+ </section>
+</div>
+
+<div class="done" id="done"><button type="button" class="ib" id="cancel" aria-label="বাতিল" title="বাতিল"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span>বদল রাখবেন?</span><button type="button" class="ib" id="ok" aria-label="ঠিক আছে" title="ঠিক আছে"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 13 5 5L20 7"/></svg></button></div>
+<nav class="bar" aria-label="টুল"><button type="button" class="tool" data-tool="style"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="10" y="4" width="10" height="16" rx="2" transform="rotate(10 15 12)"/><path d="M7 6 4 17"/></svg><span>স্টাইল</span></button><button type="button" class="tool" data-tool="text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></svg><span>লেখা</span></button><button type="button" class="tool" data-tool="font"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 19 6-14 6 14M5.5 14h7"/><path d="M21 12v7m0-2a3 3 0 1 1 0-3"/></svg><span>ফন্ট</span></button><button type="button" class="tool" data-tool="color"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2s0-2.5 1.5-2.5h3c2 0 3-1.5 3-3.5 0-6-4-10-9-10z"/><path d="M7.5 12h.01M9.5 8h.01M14.5 7.5h.01M17.5 11h.01"/></svg><span>রং</span></button><button type="button" class="tool" data-tool="filter"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="6"/><circle cx="15" cy="15" r="6"/></svg><span>ফিল্টার</span></button><button type="button" class="tool" data-tool="glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6.5 6.5 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 9.5 12 3 12 3z"/><path d="M6 15h12"/></svg><span>প্রভাব</span></button><button type="button" class="tool" data-tool="image"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg><span>ছবি</span></button></nav>
+</div>
+
+<dialog id="guide">
+ <h2>৩ ধাপে পোস্ট তৈরি</h2>
+ <ol><li><b>ছবি</b> বেছে নিন।</li><li><b>স্টাইল</b> পছন্দ করুন, লেখায় দুইবার চাপ দিয়ে বদলান।</li><li>উপরের <b>ডাউনলোড</b> চাপুন।</li></ol>
+ <p>লেখা টেনে সরানো যায়। ফাঁকা জায়গা টানলে ছবি সরে, দুই আঙুলে জুম হয়।</p>
+ <form method="dialog"><button class="chip on">বুঝেছি</button></form>
+</dialog>
+<div id="toast" role="status"></div>
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>
