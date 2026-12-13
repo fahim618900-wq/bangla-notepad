@@ -158,7 +158,7 @@ module.exports = async function handler(req, res) {
       const now = new Date();
       const doc = { ownerId, name: cleanName, settings, photoDataUrl: photoDataUrl || null, updatedAt: now };
       if (id && ObjectId.isValid(id)) {
-        const result = await designs.findOneAndUpdate({ _id: new ObjectId(id), ownerId }, { $set: doc }, { returnDocument: "after" });
+        const result = await designs.findOneAndUpdate({ _id: new ObjectId(id), ownerId }, { $set: doc }, { returnDocument: "after", includeResultMetadata: false });
         if (!result) return send(res, 404, { error: "ডিজাইনটি পাওয়া যায়নি।" });
         return send(res, 200, { design: { id: String(result._id), name: result.name, updatedAt: result.updatedAt } });
       }
