@@ -83,6 +83,7 @@ function bindEvents(): void {
 }
 
 async function start(): Promise<void> {
+  setupCloudUI();
   buildChoosers();
   bindEvents();
   setupGestures();
