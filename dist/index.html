@@ -1,0 +1,1282 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="ছবি আর লেখা দিয়ে সুন্দর বাংলা নিউজ পোস্ট তৈরি করুন">
+<title>নিউজ পোস্ট স্টুডিও</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;800&family=Atma:wght@400;700&family=Baloo+Da+2:wght@400;700;800&family=Galada&family=Hind+Siliguri:wght@400;500;700&family=Mina:wght@400;700&family=Mukta:wght@400;700;800&family=Noto+Sans+Bengali:wght@400;700;800&family=Noto+Serif+Bengali:wght@400;700;800&family=Tiro+Bangla&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#fff; --txt:#141416; --mut:#6b6b73; --line:#dedee3; --soft:#f0f0f3; --acc:#ffb300; --on-acc:#1b1400; color-scheme:light }
+:root[data-ui=dark] { --bg:#0e0e11; --txt:#f5f5f7; --mut:#a2a2ac; --line:#33333b; --soft:#222228; color-scheme:dark }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent }
+[hidden] { display:none !important }
+html, body { margin:0; height:100%; overflow:hidden }
+body { background:var(--bg); color:var(--txt); font-family:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif }
+button { font:inherit; color:inherit; cursor:pointer; touch-action:manipulation }
+button:disabled { opacity:.3; cursor:default }
+:focus-visible { outline:3px solid var(--acc); outline-offset:2px }
+svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; flex:none }
+
+.app { height:100vh; height:100dvh; max-width:640px; margin:0 auto; display:flex; flex-direction:column }
+.top { display:flex; align-items:center; justify-content:space-between; gap:4px; padding:calc(8px + env(safe-area-inset-top)) 8px 6px }
+.top>div { display:flex; width:132px } .top>div:last-child { justify-content:flex-end }
+.top h1 { margin:0; font-size:17px; text-align:center; white-space:nowrap }
+.ib { width:44px; height:44px; display:grid; place-items:center; background:none; border:0; border-radius:50%; padding:0; flex:none }
+.ib:not(:disabled):active { background:var(--soft) }
+.ib.save { background:var(--acc); color:var(--on-acc) }
+
+.stage { flex:1; min-height:0; position:relative; margin:4px 0 }
+#cv { position:absolute; inset:0; margin:auto; max-width:100%; max-height:100%; touch-action:none; cursor:grab }
+.pick { position:absolute; top:10px; right:10px; display:flex; align-items:center; gap:8px; border:0; border-radius:999px; padding:9px 16px; background:rgba(255,255,255,.94); color:#141416; font-weight:700; box-shadow:0 4px 18px rgba(0,0,0,.3) }
+
+.drawer { flex:none; max-height:34dvh; overflow-y:auto; overscroll-behavior:contain }
+.pane { display:none; padding:8px 14px; flex-direction:column; gap:10px }
+.pane.on { display:flex; animation:up .22s ease-out }
+#panelOnly { display:flex; flex-direction:column; gap:10px }
+@keyframes up { from { opacity:0; transform:translateY(10px) } }
+.strip { display:flex; gap:10px; overflow-x:auto; scrollbar-width:none; padding:4px 3px; flex:none; scroll-snap-type:x proximity }
+.strip::-webkit-scrollbar, .bar::-webkit-scrollbar { display:none }
+.strip>* { scroll-snap-align:start }
+.tpl { flex:none; width:78px; border:0; background:none; padding:0; text-align:center }
+.tpl canvas { width:78px; height:78px; border-radius:16px; border:2.5px solid transparent; padding:2px; display:block; transition:transform .15s }
+.tpl:active canvas { transform:scale(.93) }
+.tpl span { font-size:13px; color:var(--mut); white-space:nowrap }
+.tpl.on canvas { border-color:var(--acc) } .tpl.on span { color:var(--txt); font-weight:700 }
+.chip, .fb { flex:none; min-height:40px; border:1px solid var(--line); background:none; border-radius:999px; padding:6px 16px; font-size:15px; white-space:nowrap }
+.fb { border-radius:13px; font-size:21px }
+.chip.on, .fb.on, .seg button.on { background:var(--txt); border-color:var(--txt); color:var(--bg) }
+.actions { display:flex; gap:8px } .actions .chip { flex:1; padding:6px }
+textarea { width:100%; resize:none; flex:none; font:500 16px/1.6 'Hind Siliguri',sans-serif; color:var(--txt); background:var(--soft); border:2px solid transparent; border-radius:14px; padding:9px 12px; outline:none }
+textarea:focus { border-color:var(--acc) }
+#today { align-self:flex-start }
+.row { display:flex; align-items:center; gap:10px; font-size:14.5px }
+.row>span { width:94px; flex:none; color:var(--mut) }
+.row input[type=range] { flex:1; min-width:0; height:34px; accent-color:var(--acc); margin:0 }
+.row em { font-style:normal; width:46px; text-align:right; flex:none }
+.seg { display:flex; gap:6px; flex:1; flex-wrap:wrap }
+.seg button { flex:1; min-height:38px; border:1px solid var(--line); background:none; border-radius:11px; padding:4px 8px; font-size:14px; white-space:nowrap }
+.sw { display:flex; gap:12px; overflow-x:auto; padding:5px; flex:1 }
+.sw button, .sw label { width:36px; height:36px; flex:none; border-radius:50%; border:1px solid var(--line); padding:0; position:relative; overflow:hidden; cursor:pointer }
+.sw button.on { outline:3px solid var(--acc); outline-offset:2px }
+.sw label { background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red) }
+.sw input { position:absolute; inset:-10px; opacity:0; width:60px; height:60px }
+
+.done { display:flex; align-items:center; justify-content:space-between; padding:0 10px; color:var(--mut); font-size:13px; border-top:1px solid var(--line) }
+.bar { display:flex; overflow-x:auto; scrollbar-width:none; padding:4px 4px calc(6px + env(safe-area-inset-bottom)) }
+.tool { flex:1 0 46px; display:flex; flex-direction:column; align-items:center; gap:2px; border:0; background:none; padding:6px 2px; border-radius:14px; font-size:12px; color:var(--mut) }
+.tool.on { background:var(--soft); color:var(--txt); font-weight:700 }
+
+dialog { max-width:min(360px,90vw); border:0; border-radius:24px; padding:22px; background:var(--bg); color:var(--txt); box-shadow:0 20px 60px rgba(0,0,0,.4); line-height:1.7 }
+dialog::backdrop { background:rgba(0,0,0,.55) }
+dialog h2 { margin:0 0 8px; font-size:20px }
+dialog form { text-align:right }
+#toast { position:fixed; left:50%; top:66px; transform:translateX(-50%); width:max-content; max-width:90vw; background:var(--txt); color:var(--bg); padding:8px 16px; border-radius:999px; opacity:0; pointer-events:none; transition:opacity .3s; text-align:center; z-index:9 }
+#toast.show { opacity:.96 }
+
+@media (max-width:380px) { .top>div { width:116px } .top .ib { width:38px; height:38px } }
+@media (orientation:landscape) and (max-height:520px) { .drawer { max-height:28dvh } .tool span { display:none } }
+@media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important } }
+
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+ <div><button type="button" class="ib" id="mode" aria-label="ডার্ক মোড" title="ডার্ক মোড"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></button><button type="button" class="ib" id="undo" aria-label="আনডু" title="আনডু"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button type="button" class="ib" id="redo" aria-label="রিডু" title="রিডু"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button></div>
+ <h1 id="title" aria-live="polite">স্টাইল</h1>
+ <div><button type="button" class="ib" id="help" aria-label="কীভাবে ব্যবহার করবেন" title="কীভাবে ব্যবহার করবেন"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></button><button type="button" class="ib" id="sh" aria-label="শেয়ার" title="শেয়ার"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg></button><button type="button" class="ib save" id="dl" aria-label="ডাউনলোড" title="ডাউনলোড"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 20h16"/></svg></button></div>
+</header>
+
+<main class="stage">
+ <canvas id="cv" width="1080" height="1080" tabindex="0" role="img" aria-label="পোস্টের প্রিভিউ। তীর বোতামে লেখা সরান"></canvas>
+ <button type="button" class="pick" id="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>ছবি বেছে নিন</button>
+</main>
+
+<div class="drawer" id="drawer">
+ <section class="pane" id="p-style" aria-label="স্টাইল"><div class="strip" id="tpls"></div></section>
+ <section class="pane" id="p-filter" aria-label="ফিল্টার"><div class="strip" id="filters"></div></section>
+ <section class="pane" id="p-text" aria-label="লেখা">
+  <div class="strip" id="fields"></div>
+  <textarea id="edit" rows="3"></textarea>
+  <button type="button" class="chip" id="today">আজকের তারিখ বসান</button>
+ </section>
+ <section class="pane" id="p-font" aria-label="ফন্ট">
+  <div class="strip" id="fonts"></div>
+  <div class="row"><span>ধরন</span><div class="seg" role="group" aria-label="ধরন" data-k="bold"><button type="button" data-val="700">মোটা</button><button type="button" data-val="400">সাধারণ</button></div></div>
+  <div class="row"><span>সাজানো</span><div class="seg" role="group" aria-label="সাজানো" data-k="align"><button type="button" data-val="left">বামে</button><button type="button" data-val="center">মাঝে</button><button type="button" data-val="right">ডানে</button></div></div>
+  <label class="row"><span>শিরোনাম</span><input type="range" data-k="fs" min="30" max="100"><em data-v="fs"></em></label>
+  <label class="row"><span>ছোট লেখা</span><input type="range" data-k="sm" min="70" max="160"><em data-v="sm"></em></label>
+  <label class="row"><span>পুরো ডিজাইন</span><input type="range" data-k="ts" min="50" max="140"><em data-v="ts"></em></label>
+ </section>
+ <section class="pane" id="p-color" aria-label="রং">
+  <div class="row"><span>লেখার রং</span><div class="sw" role="group" aria-label="লেখার রং" data-k="tc"><button type="button" data-val="#ffffff" style="background:#ffffff" aria-label="সাদা"></button><button type="button" data-val="#fff3c4" style="background:#fff3c4" aria-label="ক্রিম"></button><button type="button" data-val="#ffd23f" style="background:#ffd23f" aria-label="হলুদ"></button><button type="button" data-val="#0e1a55" style="background:#0e1a55" aria-label="নীল"></button><button type="button" data-val="#111111" style="background:#111111" aria-label="কালো"></button><label title="নিজের রং"><input type="color" aria-label="নিজের রং বেছে নিন"></label></div></div>
+  <div class="row"><span>ডিজাইনের রং</span><div class="sw" role="group" aria-label="ডিজাইনের রং" data-k="chip"><button type="button" data-val="#ffffff" style="background:#ffffff" aria-label="সাদা"></button><button type="button" data-val="#ffd23f" style="background:#ffd23f" aria-label="হলুদ"></button><button type="button" data-val="#ff9f43" style="background:#ff9f43" aria-label="কমলা"></button><button type="button" data-val="#e5383b" style="background:#e5383b" aria-label="লাল"></button><button type="button" data-val="#4fd1ff" style="background:#4fd1ff" aria-label="আকাশি"></button><button type="button" data-val="#ff6fa5" style="background:#ff6fa5" aria-label="গোলাপি"></button><button type="button" data-val="#5be584" style="background:#5be584" aria-label="সবুজ"></button><label title="নিজের রং"><input type="color" aria-label="নিজের রং বেছে নিন"></label></div></div>
+ </section>
+ <section class="pane" id="p-glass" aria-label="প্রভাব">
+  <label class="row"><span>ছবি গাঢ় করা</span><input type="range" data-k="dim" min="0" max="70"><em data-v="dim"></em></label>
+  <div id="panelOnly">
+   <div class="row"><span>কাচের রং</span><div class="seg" role="group" aria-label="কাচের রং" data-k="theme"><button type="button" data-val="light">হালকা</button><button type="button" data-val="dark">গাঢ়</button></div></div>
+   <div class="row"><span>প্যানেল</span><div class="seg" role="group" aria-label="প্যানেল" data-k="preset"><button type="button" data-val="s">ছোট</button><button type="button" data-val="m">মাঝারি</button><button type="button" data-val="l">বড়</button></div></div>
+   <label class="row"><span>উচ্চতা</span><input type="range" data-k="ph" min="20" max="60"><em data-v="ph"></em></label>
+   <label class="row"><span>ঝাপসা ভাব</span><input type="range" data-k="blur" min="6" max="48"><em data-v="blur"></em></label>
+   <label class="row"><span>স্বচ্ছতা</span><input type="range" data-k="op" min="0" max="60"><em data-v="op"></em></label>
+  </div>
+ </section>
+ <section class="pane" id="p-image" aria-label="ছবি ও মাপ">
+  <input type="file" id="file" accept="image/*" hidden><input type="file" id="camera" accept="image/*" capture="environment" hidden>
+  <div class="actions"><button type="button" class="chip" id="gallery">গ্যালারি</button><button type="button" class="chip" id="shoot">ক্যামেরা</button><button type="button" class="chip" id="nophoto">ছবি সরান</button></div>
+  <div class="row"><span>মাপ</span><div class="seg" role="group" aria-label="মাপ" data-k="size"><button type="button" data-val="1080,1080">১:১</button><button type="button" data-val="1080,1350">৪:৫</button><button type="button" data-val="1080,1920">৯:১৬</button><button type="button" data-val="1200,630">লিংক</button></div></div>
+  <label class="row"><span>জুম</span><input type="range" data-k="zm" min="100" max="250"><em data-v="zm"></em></label>
+  <label class="row"><span>ডানে-বামে</span><input type="range" data-k="ox" min="-100" max="100"><em></em></label>
+  <label class="row"><span>উপরে-নিচে</span><input type="range" data-k="oy" min="-100" max="100"><em></em></label>
+  <div class="row"><span>ফরম্যাট</span><div class="seg" role="group" aria-label="ফরম্যাট" data-k="fmt"><button type="button" data-val="png">PNG</button><button type="button" data-val="jpg">JPG</button></div></div>
+  <button type="button" class="chip" id="reset">সব রিসেট করুন</button>
+ </section>
+</div>
+
+<div class="done" id="done"><button type="button" class="ib" id="cancel" aria-label="বাতিল" title="বাতিল"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span>বদল রাখবেন?</span><button type="button" class="ib" id="ok" aria-label="ঠিক আছে" title="ঠিক আছে"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 13 5 5L20 7"/></svg></button></div>
+<nav class="bar" aria-label="টুল"><button type="button" class="tool" data-tool="style"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="10" y="4" width="10" height="16" rx="2" transform="rotate(10 15 12)"/><path d="M7 6 4 17"/></svg><span>স্টাইল</span></button><button type="button" class="tool" data-tool="text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></svg><span>লেখা</span></button><button type="button" class="tool" data-tool="font"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 19 6-14 6 14M5.5 14h7"/><path d="M21 12v7m0-2a3 3 0 1 1 0-3"/></svg><span>ফন্ট</span></button><button type="button" class="tool" data-tool="color"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2s0-2.5 1.5-2.5h3c2 0 3-1.5 3-3.5 0-6-4-10-9-10z"/><path d="M7.5 12h.01M9.5 8h.01M14.5 7.5h.01M17.5 11h.01"/></svg><span>রং</span></button><button type="button" class="tool" data-tool="filter"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="6"/><circle cx="15" cy="15" r="6"/></svg><span>ফিল্টার</span></button><button type="button" class="tool" data-tool="glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6.5 6.5 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 9.5 12 3 12 3z"/><path d="M6 15h12"/></svg><span>প্রভাব</span></button><button type="button" class="tool" data-tool="image"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg><span>ছবি</span></button></nav>
+</div>
+
+<dialog id="guide">
+ <h2>৩ ধাপে পোস্ট তৈরি</h2>
+ <ol><li><b>ছবি</b> বেছে নিন।</li><li><b>স্টাইল</b> পছন্দ করুন, লেখায় দুইবার চাপ দিয়ে বদলান।</li><li>উপরের <b>ডাউনলোড</b> চাপুন।</li></ol>
+ <p>লেখা টেনে সরানো যায়। ফাঁকা জায়গা টানলে ছবি সরে, দুই আঙুলে জুম হয়।</p>
+ <form method="dialog"><button class="chip on">বুঝেছি</button></form>
+</dialog>
+<div id="toast" role="status"></div>
+<script>
+"use strict";
+(() => {
+
+const FONTS = [
+    'Noto Sans Bengali', 'Hind Siliguri', 'Anek Bangla', 'Baloo Da 2', 'Mukta',
+    'Atma', 'Noto Serif Bengali', 'Tiro Bangla', 'Mina', 'Galada',
+];
+/* প্রতিটি স্টাইল বেছে নিলে তার মানানসই ফন্ট ও রং বসে */
+const TEMPLATES = [
+    { id: 'glass', name: 'কাচ', anchor: 1, preset: { font: 'Noto Sans Bengali', chip: '#ffd23f', tc: '#ffffff', dim: 0 } },
+    { id: 'magazine', name: 'ম্যাগাজিন', anchor: 0.5, preset: { font: 'Anek Bangla', chip: '#ffffff', tc: '#ffffff', dim: 20 } },
+    { id: 'ribbon', name: 'রিবন', anchor: 0.5, preset: { font: 'Anek Bangla', chip: '#ffd23f', tc: '#ffffff', dim: 25 } },
+    { id: 'stack', name: 'স্ট্যাক', anchor: 0.5, preset: { font: 'Anek Bangla', chip: '#ffd23f', tc: '#ffffff', dim: 30 } },
+    { id: 'banner', name: 'ব্যানার', anchor: 0.72, preset: { font: 'Hind Siliguri', chip: '#e5383b', tc: '#ffffff', dim: 10 } },
+    { id: 'seal', name: 'সিল', anchor: 0.5, preset: { font: 'Baloo Da 2', chip: '#ffd23f', tc: '#ffffff', dim: 15 } },
+    { id: 'hex', name: 'ষড়ভুজ', anchor: 0.5, preset: { font: 'Anek Bangla', chip: '#4fd1ff', tc: '#ffffff', dim: 15 } },
+    { id: 'frame', name: 'ফ্রেম', anchor: 0.5, preset: { font: 'Noto Serif Bengali', chip: '#ffffff', tc: '#ffffff', dim: 35 } },
+    { id: 'quote', name: 'উক্তি', anchor: 0.5, preset: { font: 'Tiro Bangla', chip: '#ffd23f', tc: '#ffffff', dim: 45 } },
+    { id: 'lower', name: 'নিচের খবর', anchor: 1, preset: { font: 'Hind Siliguri', chip: '#ffd23f', tc: '#ffffff', dim: 0 } },
+];
+const FILTERS = [
+    { id: 'none', name: 'আসল' }, { id: 'warm', name: 'উষ্ণ' }, { id: 'cool', name: 'শীতল' },
+    { id: 'mono', name: 'সাদাকালো' }, { id: 'sepia', name: 'পুরোনো' }, { id: 'bright', name: 'উজ্জ্বল' },
+];
+const FIELDS = [
+    { key: 'cap', name: 'শিরোনাম', hint: 'খবরের শিরোনাম লিখুন' },
+    { key: 'tag', name: 'ট্যাগ', hint: 'যেমন: সর্বশেষ' },
+    { key: 'body', name: 'বিস্তারিত', hint: 'দুই-তিন লাইনে বিস্তারিত' },
+    { key: 'pts', name: 'পয়েন্ট', hint: 'প্রতি লাইনে একটি পয়েন্ট' },
+    { key: 'date', name: 'তারিখ', hint: 'ফাঁকা রাখলে দেখাবে না' },
+    { key: 'src', name: 'সূত্র', hint: 'যেমন: সূত্র: NASA' },
+    { key: 'foot', name: 'পেজের নাম', hint: 'আপনার পেজের নাম' },
+];
+const TOOL_TITLES = {
+    style: 'স্টাইল', text: 'লেখা', font: 'ফন্ট', color: 'রং',
+    glass: 'প্রভাব', filter: 'ফিল্টার', image: 'ছবি ও মাপ',
+};
+const PANEL_PRESETS = {
+    s: { fs: 46, sm: 90, ph: 26 },
+    m: { fs: 52, sm: 100, ph: 32 },
+    l: { fs: 58, sm: 115, ph: 42 },
+};
+const DEFAULTS = {
+    tag: 'বিজ্ঞান', date: '', cap: 'জেমিনিড উল্কাবৃষ্টি: বছরের সেরা উল্কা-প্রদর্শনী',
+    body: 'পৃথিবী ফেথন গ্রহাণুর ফেলে যাওয়া ধুলিকণার মধ্য দিয়ে যাওয়ার সময় আকাশে উজ্জ্বল উল্কার দাগ দেখা যায়।',
+    pts: 'সর্বোচ্চ সক্রিয়তা: ১৩–১৪ ডিসেম্বর\nচলবে ২০ ডিসেম্বর পর্যন্ত',
+    src: 'সূত্র: NASA, EarthSky', foot: '',
+    tpl: 'glass', filter: 'none', font: 'Noto Sans Bengali', bold: '700', align: 'left',
+    tc: '#ffffff', chip: '#ffd23f', theme: 'light', size: '1080,1080', fmt: 'png', ui: 'light',
+    fs: 52, sm: 100, ts: 100, ph: 32, blur: 24, op: 20, dim: 0,
+    zm: 100, ox: 0, oy: 0, dx: 0, dy: 0,
+};
+
+const STORE_KEY = 'newsStudio2';
+const todayBn = () => new Date().toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const toBn = (n) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+/** সেটিংস, সেভ, আর আনডু/রিডু */
+class Store {
+    data = { ...DEFAULTS, date: todayBn() };
+    past = [];
+    future = [];
+    last = '';
+    constructor() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(STORE_KEY) ?? 'null');
+            if (saved)
+                Object.assign(this.data, saved, { date: todayBn() });
+        }
+        catch { /* স্টোরেজ বন্ধ থাকলে ডিফল্ট চলবে */ }
+        this.last = JSON.stringify(this.data);
+    }
+    set(patch) { Object.assign(this.data, patch); }
+    /** একটি কাজ শেষ হলে ডাকা হয় — ইতিহাসে এক ধাপ যোগ হয় */
+    commit() {
+        const now = JSON.stringify(this.data);
+        if (now === this.last)
+            return;
+        this.past.push(this.last);
+        if (this.past.length > 60)
+            this.past.shift();
+        this.future = [];
+        this.last = now;
+        this.persist();
+    }
+    get canUndo() { return this.past.length > 0; }
+    get canRedo() { return this.future.length > 0; }
+    undo() { this.move(this.past, this.future); }
+    redo() { this.move(this.future, this.past); }
+    move(from, to) {
+        const snap = from.pop();
+        if (snap === undefined)
+            return;
+        to.push(this.last);
+        this.last = snap;
+        const ui = this.data.ui;
+        this.data = { ...JSON.parse(snap), ui };
+        this.persist();
+    }
+    persist() {
+        try {
+            localStorage.setItem(STORE_KEY, JSON.stringify(this.data));
+        }
+        catch { /* উপেক্ষা */ }
+    }
+}
+/** বেছে নেওয়া ছবিটি IndexedDB-তে রাখে, যাতে আবার খুললে থাকে */
+const photoDb = {
+    run(mode, job) {
+        return new Promise((resolve, reject) => {
+            const open = indexedDB.open('newsStudio', 1);
+            open.onupgradeneeded = () => open.result.createObjectStore('photo');
+            open.onerror = () => reject(open.error);
+            open.onsuccess = () => {
+                const req = job(open.result.transaction('photo', mode).objectStore('photo'));
+                req.onsuccess = () => { resolve(req.result); open.result.close(); };
+                req.onerror = () => reject(req.error);
+            };
+        });
+    },
+    save(file) { this.run('readwrite', (s) => s.put(file, 'last')).catch(() => { }); },
+    load() {
+        return this.run('readonly', (s) => s.get('last')).catch(() => undefined);
+    },
+    clear() { this.run('readwrite', (s) => s.delete('last')).catch(() => { }); },
+};
+
+const fontStack = (f) => `"${f}","Noto Sans Bengali",sans-serif`;
+/** রঙের উপর কোন লেখার রং স্পষ্ট হবে */
+function onColor(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    const lum = ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000;
+    return lum > 150 ? '#14142a' : '#ffffff';
+}
+function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+}
+function wrapText(c, value, maxW) {
+    const out = [];
+    const segmenter = new Intl.Segmenter('bn', { granularity: 'grapheme' });
+    for (const para of value.split('\n')) {
+        if (!para.trim())
+            continue;
+        let line = '';
+        for (const word of para.trim().split(/\s+/)) {
+            const next = line ? `${line} ${word}` : word;
+            if (c.measureText(next).width <= maxW) {
+                line = next;
+                continue;
+            }
+            if (line)
+                out.push(line);
+            // খুব লম্বা শব্দ ভাঙতে হলে যুক্তাক্ষর অক্ষত রাখা হয়
+            let chunk = '';
+            for (const { segment } of segmenter.segment(word)) {
+                if (chunk && c.measureText(chunk + segment).width > maxW) {
+                    out.push(chunk);
+                    chunk = segment;
+                }
+                else
+                    chunk += segment;
+            }
+            line = chunk;
+        }
+        if (line)
+            out.push(line);
+    }
+    return out;
+}
+function fitSize(c, value, maxW, size, weight, font) {
+    c.font = `${weight} ${size}px ${fontStack(font)}`;
+    const width = c.measureText(value).width;
+    return width > maxW ? (size * maxW) / width : size;
+}
+function drawText(c, value, x, y, size, weight, font, color, shadow = true) {
+    c.save();
+    c.font = `${weight} ${size}px ${fontStack(font)}`;
+    c.fillStyle = color;
+    c.textBaseline = 'middle';
+    if (shadow) {
+        c.shadowColor = 'rgba(0,0,0,.45)';
+        c.shadowBlur = 12;
+        c.shadowOffsetY = 3;
+    }
+    c.fillText(value, x, y);
+    c.restore();
+}
+/** ছবি না থাকলে রাতের আকাশ (প্রতিবার একই রকম আঁকা হয়) */
+function drawSky(c, W, H) {
+    const g = c.createLinearGradient(0, 0, W * 0.4, H);
+    g.addColorStop(0, '#070b24');
+    g.addColorStop(0.55, '#252a6b');
+    g.addColorStop(1, '#8a4f7d');
+    c.fillStyle = g;
+    c.fillRect(0, 0, W, H);
+    let seed = 7;
+    const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    c.fillStyle = '#fff';
+    for (let i = 0; i < 220; i++) {
+        c.globalAlpha = 0.2 + rand() * 0.8;
+        c.beginPath();
+        c.arc(rand() * W, rand() * H, rand() * 2.2 + 0.4, 0, Math.PI * 2);
+        c.fill();
+    }
+    c.globalAlpha = 1;
+    for (let i = 0; i < 7; i++) {
+        const x = rand() * W, y = rand() * H * 0.55, len = 90 + rand() * 190;
+        const tail = c.createLinearGradient(x, y, x + len, y - len * 0.6);
+        tail.addColorStop(0, 'rgba(255,255,255,.95)');
+        tail.addColorStop(1, 'rgba(255,255,255,0)');
+        c.strokeStyle = tail;
+        c.lineWidth = 3;
+        c.lineCap = 'round';
+        c.beginPath();
+        c.moveTo(x, y);
+        c.lineTo(x + len, y - len * 0.6);
+        c.stroke();
+    }
+}
+/** ব্লেন্ড মোড দিয়ে ফিল্টার — সব ব্রাউজারে একই ফল দেয় */
+function applyFilter(c, id, W, H) {
+    const layer = (mode, color) => {
+        c.globalCompositeOperation = mode;
+        c.fillStyle = color;
+        c.fillRect(0, 0, W, H);
+    };
+    c.save();
+    if (id === 'warm')
+        layer('soft-light', 'rgba(255,150,40,.65)');
+    if (id === 'cool')
+        layer('soft-light', 'rgba(40,130,255,.65)');
+    if (id === 'mono')
+        layer('saturation', '#808080');
+    if (id === 'sepia') {
+        layer('saturation', '#808080');
+        layer('color', 'rgba(150,105,55,.55)');
+    }
+    if (id === 'bright')
+        layer('screen', 'rgba(255,255,255,.18)');
+    c.restore();
+}
+
+const metaLine = (o) => [o.date, o.src, o.foot].filter(Boolean).join('  |  ');
+/** শিরোনামকে ছোট প্রথম অংশ আর বড় বাকি অংশে ভাগ করে */
+function splitTitle(title) {
+    const m = title.match(/^(.+?)\s*[:—|\n]\s*([\s\S]+)$/);
+    if (m)
+        return [m[1], m[2]];
+    const words = title.split(/\s+/);
+    if (words.length < 2)
+        return ['', title];
+    const n = Math.max(1, Math.round(words.length * 0.35));
+    return [words.slice(0, n).join(' '), words.slice(n).join(' ')];
+}
+/** মুক্ত স্টাইল: x=0 মাঝখান, y উপর থেকে; সব মাপ ১০৮০ প্রস্থ ধরে */
+function freeLayout(c, o) {
+    const k = o.fs / 52, q = o.sm / 100, f = o.font;
+    const wt = o.bold === '700' ? 800 : 400;
+    const ops = [];
+    let y = 0, W = 960;
+    c.textAlign = 'center';
+    const line = (t, size, weight, font, color, lh, shadow = true) => {
+        const at = y + (size * lh) / 2;
+        ops.push(() => { c.textAlign = 'center'; drawText(c, t, 0, at, size, weight, font, color, shadow); });
+        y += size * lh;
+    };
+    const para = (t, size, weight, font, color, maxW, lh) => {
+        c.font = `${weight} ${size}px ${fontStack(font)}`;
+        for (const l of wrapText(c, t, maxW))
+            line(l, size, weight, font, color, lh);
+    };
+    const pill = (t) => {
+        if (!t)
+            return;
+        const s = fitSize(c, t, 600, 32 * q, 700, f);
+        c.font = `700 ${s}px ${fontStack(f)}`;
+        const w = c.measureText(t).width + s * 1.6, h = s * 1.9, top = y;
+        ops.push(() => {
+            roundRect(c, -w / 2, top, w, h, h / 2);
+            c.fillStyle = o.chip;
+            c.fill();
+            c.textAlign = 'center';
+            drawText(c, t, 0, top + h / 2, s, 700, f, onColor(o.chip), false);
+        });
+        y += h + 20;
+    };
+    const foot = () => {
+        const t = metaLine(o);
+        if (!t)
+            return;
+        y += 18;
+        line(t, fitSize(c, t, 900, 28 * q, 400, f), 400, f, o.tc, 1.5);
+    };
+    const ribbon = (t, font, half) => {
+        if (!t)
+            return;
+        const s = fitSize(c, t, half * 2 - 120, 54 * q, 400, font), h = s * 1.75, top = y + 6, n = 34;
+        ops.push(() => {
+            c.beginPath();
+            c.moveTo(-half, top);
+            c.lineTo(half, top);
+            c.lineTo(half - n, top + h / 2);
+            c.lineTo(half, top + h);
+            c.lineTo(-half, top + h);
+            c.lineTo(-half + n, top + h / 2);
+            c.closePath();
+            c.fillStyle = o.chip;
+            c.fill();
+            c.textAlign = 'center';
+            drawText(c, t, 0, top + h / 2, s, 400, font, onColor(o.chip), false);
+        });
+        y += h + 18;
+    };
+    switch (o.tpl) {
+        case 'magazine': {
+            const [head, rest] = splitTitle(o.cap);
+            const first = head.split(/\s+/)[0] ?? '';
+            const middle = head.slice(first.length).trim() || o.tag;
+            if (first)
+                line(first, fitSize(c, first, 900, 190 * k, 400, 'Galada'), 400, 'Galada', o.tc, 1.15);
+            ribbon(middle, 'Tiro Bangla', 390);
+            // সরু লম্বা অক্ষরের জন্য প্রস্থ চেপে আঁকা হয়
+            c.font = `800 ${150 * k}px ${fontStack(f)}`;
+            for (const l of wrapText(c, rest, 980)) {
+                const s = Math.min(150 * k, fitSize(c, l, 1120, 150 * k, 800, f)), at = y + s * 0.56;
+                ops.push(() => {
+                    c.save();
+                    c.scale(0.82, 1);
+                    c.textAlign = 'center';
+                    drawText(c, l, 0, at, s, 800, f, o.tc);
+                    c.restore();
+                });
+                y += s * 1.12;
+            }
+            foot();
+            break;
+        }
+        case 'ribbon': {
+            const [head, rest] = splitTitle(o.cap);
+            if (head)
+                line(head, fitSize(c, head, W, 130 * k, 400, 'Galada'), 400, 'Galada', o.tc, 1.25);
+            ribbon(o.tag, 'Galada', 390);
+            para(rest, 120 * k, wt, f, o.tc, W, 1.12);
+            foot();
+            break;
+        }
+        case 'stack': {
+            pill(o.tag);
+            const rows = [];
+            let cur = '';
+            for (const w of o.cap.split(/\s+/).filter(Boolean)) {
+                const next = cur ? `${cur} ${w}` : w;
+                if (cur && next.length > 13) {
+                    rows.push(cur);
+                    cur = w;
+                }
+                else
+                    cur = next;
+            }
+            if (cur)
+                rows.push(cur);
+            rows.forEach((l, i) => {
+                c.font = `${wt} 100px ${fontStack(f)}`;
+                const s = Math.min(230, (900 * 100) / Math.max(1, c.measureText(l).width)) * k;
+                line(l, fitSize(c, l, 1000, s, wt, f), wt, f, i % 2 ? o.chip : o.tc, 1.12);
+            });
+            foot();
+            break;
+        }
+        case 'banner': {
+            const s = 78 * k;
+            c.font = `${wt} ${s}px ${fontStack(f)}`;
+            const lines = wrapText(c, o.cap, 860);
+            let max = Math.max(0, ...lines.map((l) => c.measureText(l).width + 56));
+            const at = (w) => o.align === 'left' ? -max / 2 : o.align === 'right' ? max / 2 - w : -w / 2;
+            const strip = (t, size, weight, bg, fg) => {
+                c.font = `${weight} ${size}px ${fontStack(f)}`;
+                const w = c.measureText(t).width + 56, h = size * 1.5, top = y;
+                max = Math.max(max, w);
+                ops.push(() => {
+                    c.fillStyle = bg;
+                    c.fillRect(at(w), top, w, h);
+                    c.textAlign = 'left';
+                    drawText(c, t, at(w) + 28, top + h / 2, size, weight, f, fg, false);
+                });
+                y += h + 10;
+            };
+            if (o.tag)
+                strip(o.tag, 36 * q, 700, '#ffffff', '#14142a');
+            for (const l of lines)
+                strip(l, s, wt, o.chip, onColor(o.chip));
+            const meta = metaLine(o);
+            if (meta)
+                strip(meta, fitSize(c, meta, 900, 30 * q, 400, f), 400, 'rgba(0,0,0,.65)', '#ffffff');
+            W = max;
+            break;
+        }
+        case 'seal':
+        case 'hex': {
+            const R = 390;
+            let size = 76 * k, lines = [];
+            do {
+                c.font = `${wt} ${size}px ${fontStack(f)}`;
+                lines = wrapText(c, o.cap, 560);
+                size -= 3;
+            } while (lines.length * size * 1.25 > 390 && size > 30);
+            ops.push(() => {
+                c.save();
+                c.shadowColor = 'rgba(0,0,0,.4)';
+                c.shadowBlur = 30;
+                c.fillStyle = 'rgba(14,16,30,.86)';
+                c.beginPath();
+                if (o.tpl === 'seal')
+                    c.arc(0, R, R, 0, Math.PI * 2);
+                else {
+                    for (let i = 0; i < 6; i++) {
+                        const a = (Math.PI / 3) * i;
+                        c.lineTo(Math.cos(a) * (R + 40), R + Math.sin(a) * (R + 40));
+                    }
+                    c.closePath();
+                }
+                c.fill();
+                c.shadowColor = 'transparent';
+                c.strokeStyle = o.chip;
+                c.lineWidth = 8;
+                c.stroke();
+                if (o.tpl === 'seal') {
+                    c.setLineDash([4, 18]);
+                    c.lineCap = 'round';
+                    c.beginPath();
+                    c.arc(0, R, R - 26, 0, Math.PI * 2);
+                    c.stroke();
+                }
+                c.restore();
+            });
+            y = R - (lines.length * size * 1.25) / 2 - 55;
+            if (o.tag) {
+                const top = y;
+                pill(o.tag);
+                y = top + 80;
+            }
+            else
+                y += 55;
+            for (const l of lines)
+                line(l, size, wt, f, o.tc, 1.25, false);
+            if (o.date) {
+                y += 12;
+                line(o.date, fitSize(c, o.date, 440, 28 * q, 400, f), 400, f, o.chip, 1.5, false);
+            }
+            y = R * 2;
+            W = R * 2 + 80;
+            break;
+        }
+        case 'quote': {
+            ops.push(() => { c.textAlign = 'center'; drawText(c, '“', 0, 110, 320, 700, 'Tiro Bangla', o.chip); });
+            y = 190;
+            para(o.cap, 80 * k, wt, f, o.tc, 880, 1.35);
+            y += 30;
+            const top = y;
+            ops.push(() => { c.fillStyle = o.chip; c.fillRect(-60, top, 120, 6); });
+            y += 24;
+            const who = o.foot || o.src;
+            if (who)
+                line(`— ${who}`, fitSize(c, who, 800, 38 * q, 400, f), 400, f, o.tc, 1.6);
+            break;
+        }
+        default: { /* frame */
+            y = 70;
+            pill(o.tag);
+            para(o.cap, 84 * k, wt, f, o.tc, 820, 1.3);
+            const rule = y + 24;
+            ops.push(() => { c.fillStyle = o.chip; c.fillRect(-80, rule, 160, 6); });
+            y += 52;
+            if (o.body)
+                para(o.body, 36 * q, 400, f, o.tc, 800, 1.5);
+            foot();
+            y += 60;
+            const h = y;
+            ops.push(() => {
+                c.strokeStyle = o.chip;
+                c.lineWidth = 4;
+                c.strokeRect(-480, 0, 960, h);
+                c.lineWidth = 2;
+                c.strokeRect(-464, 16, 928, h - 32);
+            });
+        }
+    }
+    return { w: W, h: y, draw: () => ops.forEach((run) => run()) };
+}
+function paintFree(c, o) {
+    const layout = freeLayout(c, o);
+    if (layout.h <= 0)
+        return null;
+    const { W, H } = o;
+    const anchor = TEMPLATES.find((t) => t.id === o.tpl)?.anchor ?? 0.5;
+    const s = Math.min(((W / 1080) * o.ts) / 100, (H * 0.92) / layout.h, (W * 0.96) / layout.w);
+    const w = layout.w * s, h = layout.h * s;
+    const x = clamp(W / 2 + o.dx * W, w / 2, W - w / 2);
+    const y = clamp(H * anchor - h / 2 + o.dy * H, H * 0.02, H * 0.98 - h);
+    c.save();
+    c.translate(x, y);
+    c.scale(s, s);
+    layout.draw();
+    c.restore();
+    return { x: x - w / 2, y, w, h };
+}
+/** কাচ ও নিচের খবর — সব তথ্যসহ নিচের প্যানেল */
+function paintPanel(c, o) {
+    const { W, H } = o;
+    const k = W / 1080, m = Math.round(W * 0.03), padX = Math.round(W * 0.04), padY = Math.round(W * 0.026);
+    const cardW = W - 2 * m, maxW = cardW - 2 * padX, g = 10 * k, F = fontStack(o.font), q = o.sm / 100;
+    const footText = [o.src, o.foot].filter(Boolean).join('  |  ');
+    const build = (fs) => {
+        const chipF = Math.max(22 * k, fs * 0.52) * q, chipH = chipF * 1.7, gap = chipF * 0.5;
+        c.font = `700 ${chipF}px ${F}`;
+        const items = [{ t: o.tag, fill: true }, { t: o.date, fill: false }]
+            .filter((it) => it.t)
+            .map((it) => ({ ...it, w: c.measureText(it.t).width + chipF * 1.2 }));
+        const chipsW = items.reduce((sum, it) => sum + it.w, 0) + gap * Math.max(0, items.length - 1);
+        const ff = Math.max(20 * k, fs * 0.5) * q;
+        c.font = `${o.bold} ${fs}px ${F}`;
+        const head = wrapText(c, o.cap, maxW), hl = fs * 1.35;
+        const bf = Math.max(24 * k, fs * 0.7) * q;
+        c.font = `400 ${bf}px ${F}`;
+        const body = wrapText(c, o.body, maxW), bl = bf * 1.45;
+        const pf = Math.max(23 * k, fs * 0.68) * q;
+        c.font = `400 ${pf}px ${F}`;
+        const ind = pf * 1.1;
+        const pts = o.pts.split('\n').filter((p) => p.trim()).map((p) => wrapText(c, p, maxW - ind));
+        const pl = pf * 1.4, pg = pf * 0.12;
+        let h = padY * 2 + head.length * hl;
+        if (items.length)
+            h += chipH + g * 0.8;
+        if (body.length)
+            h += g * 0.4 + body.length * bl;
+        if (pts.length)
+            h += g * 0.6 + pts.reduce((sum, p) => sum + p.length * pl + pg, 0);
+        if (footText)
+            h += g * 0.8 + ff * 1.4;
+        return { fs, chipF, chipH, gap, items, chipsW, ff, head, hl, bf, body, bl, pf, ind, pts, pl, pg, h };
+    };
+    let L = build(o.fs * k);
+    while (L.h > (H * o.ph) / 100 && L.fs > 22 * k)
+        L = build(L.fs - 2);
+    const cx = m, cy = clamp(H - m - L.h + o.dy * H, m, Math.max(m, H - m - L.h)), r = 34 * k;
+    if (o.tpl === 'glass') {
+        const snap = document.createElement('canvas');
+        snap.width = W;
+        snap.height = H;
+        snap.getContext('2d').drawImage(c.canvas, 0, 0);
+        c.save();
+        c.shadowColor = 'rgba(0,0,0,.35)';
+        c.shadowBlur = 40 * k;
+        c.shadowOffsetY = 10 * k;
+        roundRect(c, cx, cy, cardW, L.h, r);
+        c.fillStyle = 'rgba(0,0,0,.2)';
+        c.fill();
+        c.restore();
+        c.save();
+        roundRect(c, cx, cy, cardW, L.h, r);
+        c.clip();
+        const blur = o.blur * k;
+        if (typeof c.filter === 'string') {
+            c.filter = `blur(${blur}px)`;
+            c.drawImage(snap, 0, 0);
+            c.filter = 'none';
+        }
+        else {
+            // পুরোনো Safari: ছোট করে আবার বড় করলে ঝাপসা হয়
+            const d = Math.max(4, blur / 2), small = document.createElement('canvas');
+            small.width = Math.ceil(W / d);
+            small.height = Math.ceil(H / d);
+            small.getContext('2d').drawImage(snap, 0, 0, small.width, small.height);
+            c.drawImage(small, 0, 0, W, H);
+        }
+        const a = o.op / 100, gr = c.createLinearGradient(0, cy, 0, cy + L.h);
+        if (o.theme === 'light') {
+            gr.addColorStop(0, `rgba(255,255,255,${a * 1.4})`);
+            gr.addColorStop(1, `rgba(255,255,255,${a * 0.5})`);
+        }
+        else {
+            gr.addColorStop(0, `rgba(12,18,44,${0.25 + a})`);
+            gr.addColorStop(1, `rgba(12,18,44,${0.45 + a})`);
+        }
+        c.fillStyle = gr;
+        c.fillRect(cx, cy, cardW, L.h);
+        if (o.theme === 'light') {
+            c.fillStyle = 'rgba(0,0,0,.2)';
+            c.fillRect(cx, cy, cardW, L.h);
+        }
+        c.restore();
+        roundRect(c, cx + k, cy + k, cardW - 2 * k, L.h - 2 * k, r);
+        c.lineWidth = 2.5 * k;
+        c.strokeStyle = 'rgba(255,255,255,.45)';
+        c.stroke();
+    }
+    else {
+        const top = Math.max(0, cy - 160 * k), lg = c.createLinearGradient(0, top, 0, H);
+        lg.addColorStop(0, 'rgba(0,0,0,0)');
+        lg.addColorStop(0.35, 'rgba(0,0,0,.7)');
+        lg.addColorStop(1, 'rgba(0,0,0,.92)');
+        c.fillStyle = lg;
+        c.fillRect(0, top, W, H - top);
+    }
+    const tx = o.align === 'left' ? cx + padX : o.align === 'right' ? cx + cardW - padX : W / 2;
+    let y = cy + padY;
+    c.save();
+    c.textBaseline = 'middle';
+    if (L.items.length) {
+        let bx = o.align === 'left' ? cx + padX : o.align === 'right' ? cx + cardW - padX - L.chipsW : W / 2 - L.chipsW / 2;
+        c.font = `700 ${L.chipF}px ${F}`;
+        c.textAlign = 'center';
+        for (const it of L.items) {
+            roundRect(c, bx, y, it.w, L.chipH, L.chipH / 2);
+            if (it.fill) {
+                c.fillStyle = o.chip;
+                c.fill();
+                c.fillStyle = onColor(o.chip);
+            }
+            else {
+                c.lineWidth = 2 * k;
+                c.strokeStyle = 'rgba(255,255,255,.75)';
+                c.stroke();
+                c.fillStyle = '#fff';
+            }
+            c.fillText(it.t, bx + it.w / 2, y + L.chipH / 2);
+            bx += it.w + L.gap;
+        }
+        y += L.chipH + g * 0.8;
+    }
+    c.textAlign = o.align;
+    c.fillStyle = o.tc;
+    c.shadowColor = 'rgba(0,0,0,.45)';
+    c.shadowBlur = 8 * k;
+    c.shadowOffsetY = 2 * k;
+    c.font = `${o.bold} ${L.fs}px ${F}`;
+    for (const t of L.head) {
+        c.fillText(t, tx, y + L.hl / 2);
+        y += L.hl;
+    }
+    if (L.body.length) {
+        y += g * 0.4;
+        c.font = `400 ${L.bf}px ${F}`;
+        for (const t of L.body) {
+            c.fillText(t, tx, y + L.bl / 2);
+            y += L.bl;
+        }
+    }
+    if (L.pts.length) {
+        y += g * 0.6;
+        c.textAlign = 'left';
+        c.font = `400 ${L.pf}px ${F}`;
+        for (const point of L.pts) {
+            c.fillStyle = o.chip;
+            c.beginPath();
+            c.arc(cx + padX + L.pf * 0.25, y + L.pl / 2, L.pf * 0.18, 0, Math.PI * 2);
+            c.fill();
+            c.fillStyle = o.tc;
+            for (const t of point) {
+                c.fillText(t, cx + padX + L.ind, y + L.pl / 2);
+                y += L.pl;
+            }
+            y += L.pg;
+        }
+    }
+    if (footText) {
+        y += g * 0.8;
+        c.font = `400 ${L.ff}px ${F}`;
+        c.fillStyle = '#fff';
+        c.textAlign = o.align;
+        c.fillText(footText, tx, y + L.ff * 0.7, maxW);
+    }
+    c.restore();
+    return { x: cx, y: cy, w: cardW, h: L.h };
+}
+/** পুরো পোস্ট আঁকা: ছবি → ফিল্টার → গাঢ় ভাব → স্টাইল */
+function paintPost(c, o, img) {
+    const { W, H } = o;
+    const pan = { x: 0, y: 0 };
+    c.clearRect(0, 0, W, H);
+    if (img) {
+        const sc = (Math.max(W / img.width, H / img.height) * o.zm) / 100;
+        const dw = img.width * sc, dh = img.height * sc;
+        pan.x = dw - W;
+        pan.y = dh - H;
+        c.drawImage(img, -pan.x / 2 - (o.ox / 100) * (pan.x / 2), -pan.y / 2 - (o.oy / 100) * (pan.y / 2), dw, dh);
+    }
+    else
+        drawSky(c, W, H);
+    applyFilter(c, o.filter, W, H);
+    if (o.dim) {
+        c.fillStyle = `rgba(0,0,0,${o.dim / 100})`;
+        c.fillRect(0, 0, W, H);
+    }
+    const box = o.tpl === 'glass' || o.tpl === 'lower' ? paintPanel(c, o) : paintFree(c, o);
+    return { box, pan };
+}
+
+const $ = (id) => document.getElementById(id);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+const store = new Store();
+const cv = $('cv');
+const ctx = cv.getContext('2d');
+const app = {
+    img: null,
+    box: null,
+    pan: { x: 0, y: 0 },
+    tool: 'style',
+    field: 'cap',
+    snapshot: null,
+};
+function toast(message) {
+    const el = $('toast');
+    el.textContent = message;
+    el.classList.add('show');
+    window.clearTimeout(Number(el.dataset.timer));
+    el.dataset.timer = String(window.setTimeout(() => el.classList.remove('show'), 2200));
+}
+function renderOptions(over = {}) {
+    const s = { ...store.data, ...over };
+    const [W, H] = s.size.split(',').map(Number);
+    for (const { key } of FIELDS)
+        s[key] = s[key].trim();
+    return { ...s, W, H };
+}
+async function loadFonts(o) {
+    const sample = FIELDS.map((f) => o[f.key]).join('') + 'আ০১২“';
+    const families = [o.font, 'Galada', 'Tiro Bangla'];
+    await Promise.all(families.flatMap((f) => [400, 700, 800].map((w) => document.fonts.load(`${w} 40px "${f}"`, sample)))).catch(() => { });
+}
+let renderToken = 0;
+async function render() {
+    const mine = ++renderToken;
+    await loadFonts(renderOptions());
+    if (mine !== renderToken)
+        return;
+    const o = renderOptions();
+    if (cv.width !== o.W || cv.height !== o.H) {
+        cv.width = o.W;
+        cv.height = o.H;
+    }
+    const result = paintPost(ctx, o, app.img);
+    app.box = result.box;
+    app.pan = result.pan;
+}
+let frame = 0;
+function schedule() {
+    if (!frame)
+        frame = requestAnimationFrame(() => { frame = 0; void render(); });
+}
+let thumbTimer = 0;
+/** স্টাইল ও ফিল্টারের ছোট প্রিভিউ */
+function refreshThumbs() {
+    window.clearTimeout(thumbTimer);
+    thumbTimer = window.setTimeout(async () => {
+        const big = document.createElement('canvas');
+        big.width = big.height = 540;
+        const c = big.getContext('2d');
+        c.scale(0.5, 0.5);
+        const base = { size: '1080,1080', dx: 0, dy: 0, ts: 100, fs: 52, sm: 100, zm: 100, ox: 0, oy: 0 };
+        const draw = async (target, over) => {
+            const o = renderOptions({ ...base, ...over });
+            await loadFonts(o);
+            // কাচের ঝাপসা অংশ পুরো মাপে আঁকতে হয়, তাই আলাদা ক্যানভাস থেকে ছোট করা হয়
+            const full = document.createElement('canvas');
+            full.width = o.W;
+            full.height = o.H;
+            paintPost(full.getContext('2d'), o, app.img);
+            target.getContext('2d').drawImage(full, 0, 0, target.width, target.height);
+        };
+        for (const t of TEMPLATES)
+            await draw($(`tpl-${t.id}`).querySelector('canvas'), { ...t.preset, tpl: t.id });
+        for (const f of FILTERS)
+            await draw($(`flt-${f.id}`).querySelector('canvas'), { filter: f.id });
+    }, 300);
+}
+function syncUI() {
+    const s = store.data;
+    document.documentElement.dataset.ui = s.ui;
+    document.querySelector('meta[name=theme-color]').content = s.ui === 'dark' ? '#0e0e11' : '#ffffff';
+    const press = (el, on) => {
+        el.classList.toggle('on', on);
+        el.setAttribute('aria-pressed', String(on));
+    };
+    for (const el of $$('input[type=range][data-k]'))
+        el.value = String(s[el.dataset.k]);
+    for (const group of $$('[data-k]:not(input)')) {
+        const value = String(s[group.dataset.k]);
+        group.querySelectorAll('button').forEach((b) => press(b, b.dataset.val === value));
+        const picker = group.querySelector('input[type=color]');
+        if (picker)
+            picker.value = value;
+    }
+    for (const el of $$('[data-v]')) {
+        const key = el.dataset.v;
+        el.textContent = toBn(s[key]) + (key === 'fs' || key === 'blur' ? '' : '%');
+    }
+    $$('[data-tpl]').forEach((b) => press(b, b.dataset.tpl === s.tpl));
+    $$('[data-filter]').forEach((b) => press(b, b.dataset.filter === s.filter));
+    $$('[data-font]').forEach((b) => press(b, b.dataset.font === s.font));
+    $$('[data-f]').forEach((b) => press(b, b.dataset.f === app.field));
+    const edit = $('edit');
+    const field = FIELDS.find((f) => f.key === app.field);
+    if (document.activeElement !== edit || edit.dataset.f !== app.field)
+        edit.value = s[app.field];
+    edit.dataset.f = app.field;
+    edit.placeholder = field.hint;
+    edit.setAttribute('aria-label', field.name);
+    $('undo').disabled = !store.canUndo;
+    $('redo').disabled = !store.canRedo;
+    $('pick').hidden = app.img !== null;
+    $('panelOnly').hidden = s.tpl !== 'glass';
+}
+/** পরিবর্তন করে সাথে সাথে পর্দা হালনাগাদ */
+function change(patch, commit = true) {
+    store.set(patch);
+    if (commit)
+        store.commit();
+    syncUI();
+    schedule();
+}
+function openTool(tool) {
+    app.tool = tool;
+    app.snapshot = tool ? { ...store.data } : null;
+    for (const pane of $$('.pane'))
+        pane.classList.toggle('on', pane.id === `p-${tool}`);
+    for (const b of $$('[data-tool]')) {
+        const on = b.dataset.tool === tool;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
+        if (on)
+            b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+    $('title').textContent = tool ? TOOL_TITLES[tool] : 'প্রিভিউ';
+    $('done').hidden = tool === null;
+    $('drawer').scrollTop = 0;
+}
+function chooser(parent, cls, html, onClick) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = cls;
+    b.innerHTML = html;
+    b.addEventListener('click', onClick);
+    parent.appendChild(b);
+    return b;
+}
+function buildChoosers() {
+    const thumb = (name) => `<canvas width="200" height="200" aria-hidden="true"></canvas><span>${name}</span>`;
+    for (const t of TEMPLATES) {
+        const b = chooser($('tpls'), 'tpl', thumb(t.name), () => change({ tpl: t.id, ...t.preset, dx: 0, dy: 0 }));
+        b.id = `tpl-${t.id}`;
+        b.dataset.tpl = t.id;
+    }
+    for (const f of FILTERS) {
+        const b = chooser($('filters'), 'tpl', thumb(f.name), () => change({ filter: f.id }));
+        b.id = `flt-${f.id}`;
+        b.dataset.filter = f.id;
+    }
+    for (const f of FONTS) {
+        const b = chooser($('fonts'), 'fb', 'বাংলা', () => change({ font: f }));
+        b.dataset.font = f;
+        b.style.fontFamily = fontStack(f);
+        b.setAttribute('aria-label', f);
+    }
+    for (const f of FIELDS) {
+        const b = chooser($('fields'), 'chip', f.name, () => { app.field = f.key; syncUI(); $('edit').focus(); });
+        b.dataset.f = f.key;
+    }
+}
+
+/** ক্যানভাসে আঙুলের কাজ: টানা, দুই আঙুলে জুম, দুইবার চাপ */
+function setupGestures() {
+    const pointers = new Map();
+    let drag = null;
+    let pinch = null;
+    let lastTap = 0;
+    const toCanvas = (e) => {
+        const r = cv.getBoundingClientRect(), s = cv.width / r.width;
+        return { x: (e.clientX - r.left) * s, y: (e.clientY - r.top) * s };
+    };
+    const spread = () => {
+        const [a, b] = [...pointers.values()];
+        return Math.hypot(a.x - b.x, a.y - b.y) || 1;
+    };
+    cv.addEventListener('pointerdown', (e) => {
+        cv.setPointerCapture(e.pointerId);
+        const p = toCanvas(e);
+        pointers.set(e.pointerId, p);
+        if (pointers.size === 2) {
+            pinch = { dist: spread(), zm: store.data.zm };
+            drag = null;
+            return;
+        }
+        const box = app.box, s = store.data;
+        const onText = !!box && p.x >= box.x && p.x <= box.x + box.w && p.y >= box.y && p.y <= box.y + box.h;
+        let { dx, dy } = s;
+        // দৃশ্যমান অবস্থান থেকেই টানা শুরু হয়, তাই কিনারায় আটকে থাকে না
+        if (onText && box) {
+            if (s.tpl === 'glass' || s.tpl === 'lower') {
+                dy = (box.y - (cv.height - Math.round(cv.width * 0.03) - box.h)) / cv.height;
+            }
+            else {
+                const anchor = TEMPLATES.find((t) => t.id === s.tpl).anchor;
+                dx = (box.x + box.w / 2) / cv.width - 0.5;
+                dy = (box.y + box.h / 2) / cv.height - anchor;
+            }
+        }
+        drag = { from: p, onText, moved: false, dx, dy, ox: s.ox, oy: s.oy };
+    });
+    cv.addEventListener('pointermove', (e) => {
+        if (!pointers.has(e.pointerId))
+            return;
+        const p = toCanvas(e);
+        pointers.set(e.pointerId, p);
+        if (pinch && pointers.size === 2) {
+            change({ zm: Math.round(clamp((pinch.zm * spread()) / pinch.dist, 100, 250)) }, false);
+            return;
+        }
+        if (!drag)
+            return;
+        const mx = p.x - drag.from.x, my = p.y - drag.from.y;
+        if (!drag.moved && Math.hypot(mx, my) < 12)
+            return;
+        drag.moved = true;
+        if (drag.onText)
+            change({ dx: drag.dx + mx / cv.width, dy: drag.dy + my / cv.height }, false);
+        else if (app.img) {
+            const patch = {};
+            if (app.pan.x > 1)
+                patch.ox = Math.round(clamp(drag.ox - (mx * 200) / app.pan.x, -100, 100));
+            if (app.pan.y > 1)
+                patch.oy = Math.round(clamp(drag.oy - (my * 200) / app.pan.y, -100, 100));
+            change(patch, false);
+        }
+    });
+    const end = (e) => {
+        if (drag && !drag.moved && e.type === 'pointerup') {
+            if (Date.now() - lastTap < 350) {
+                if (drag.onText) {
+                    if (app.tool !== 'text')
+                        openTool('text');
+                    syncUI();
+                    $('edit').focus();
+                }
+                else
+                    $('file').click();
+                lastTap = 0;
+            }
+            else
+                lastTap = Date.now();
+        }
+        pointers.delete(e.pointerId);
+        if (pointers.size < 2)
+            pinch = null;
+        drag = null;
+        store.commit();
+        syncUI();
+    };
+    cv.addEventListener('pointerup', end);
+    cv.addEventListener('pointercancel', end);
+    cv.addEventListener('keydown', (e) => {
+        const step = {
+            ArrowLeft: [-0.02, 0], ArrowRight: [0.02, 0], ArrowUp: [0, -0.02], ArrowDown: [0, 0.02],
+        };
+        const move = step[e.key];
+        if (!move)
+            return;
+        e.preventDefault();
+        change({ dx: clamp(store.data.dx + move[0], -0.5, 0.5), dy: clamp(store.data.dy + move[1], -0.9, 0.9) });
+    });
+}
+
+async function makeFile() {
+    await render();
+    const jpg = store.data.fmt === 'jpg';
+    const type = jpg ? 'image/jpeg' : 'image/png';
+    const blob = await new Promise((done) => cv.toBlob(done, type, 0.95));
+    if (!blob)
+        throw new Error('ছবি তৈরি হয়নি');
+    return new File([blob], `news-post-${Date.now()}.${jpg ? 'jpg' : 'png'}`, { type });
+}
+async function download() {
+    try {
+        const file = await makeFile();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(file);
+        a.download = file.name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        toast('✓ ছবি ডাউনলোড হচ্ছে');
+    }
+    catch {
+        toast('ডাউনলোড করা গেল না, আবার চেষ্টা করুন');
+    }
+}
+async function share() {
+    try {
+        const file = await makeFile();
+        if (navigator.canShare?.({ files: [file] }))
+            await navigator.share({ files: [file] });
+        else
+            toast('এই ব্রাউজারে শেয়ার নেই, ডাউনলোড করুন');
+    }
+    catch (e) {
+        if (e.name !== 'AbortError')
+            toast('শেয়ার করা গেল না');
+    }
+}
+
+function usePhoto(file, fresh) {
+    const url = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = () => {
+        app.img = im;
+        URL.revokeObjectURL(url);
+        if (fresh) {
+            change({ zm: 100, ox: 0, oy: 0 });
+            photoDb.save(file);
+        }
+        else {
+            syncUI();
+            schedule();
+        }
+        refreshThumbs();
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); toast('এই ছবিটি খোলা গেল না'); };
+    im.src = url;
+}
+function bindEvents() {
+    const on = (id, fn) => $(id).addEventListener('click', fn);
+    const refresh = () => { syncUI(); schedule(); refreshThumbs(); };
+    $$('[data-tool]').forEach((b) => b.addEventListener('click', () => openTool(b.dataset.tool)));
+    for (const el of $$('input[type=range][data-k]')) {
+        const key = el.dataset.k;
+        el.addEventListener('input', () => change({ [key]: Number(el.value) }, false));
+        el.addEventListener('change', () => { store.commit(); syncUI(); });
+    }
+    for (const group of $$('[data-k]:not(input)')) {
+        const key = group.dataset.k;
+        group.addEventListener('click', (e) => {
+            const value = e.target.closest('button')?.dataset.val;
+            if (value === undefined)
+                return;
+            change(key === 'preset' ? PANEL_PRESETS[value] : { [key]: value });
+        });
+        group.querySelector('input[type=color]')?.addEventListener('input', (e) => change({ [key]: e.target.value }));
+    }
+    const edit = $('edit');
+    edit.addEventListener('input', () => change({ [app.field]: edit.value }, false));
+    edit.addEventListener('change', () => { store.commit(); syncUI(); refreshThumbs(); });
+    for (const id of ['file', 'camera']) {
+        const input = $(id);
+        input.addEventListener('change', () => {
+            const file = input.files?.[0];
+            if (file)
+                usePhoto(file, true);
+            input.value = '';
+        });
+    }
+    on('pick', () => $('file').click());
+    on('gallery', () => $('file').click());
+    on('shoot', () => $('camera').click());
+    on('nophoto', () => { app.img = null; photoDb.clear(); refresh(); });
+    on('undo', () => { store.undo(); refresh(); });
+    on('redo', () => { store.redo(); refresh(); });
+    on('reset', () => {
+        change({ ...DEFAULTS, date: todayBn(), ui: store.data.ui });
+        refreshThumbs();
+        toast('প্রথম অবস্থায় ফিরেছে — আনডু চাপলে আগেরটা পাবেন');
+    });
+    on('today', () => { app.field = 'date'; change({ date: todayBn() }); });
+    on('mode', () => change({ ui: store.data.ui === 'dark' ? 'light' : 'dark' }, false));
+    on('mode', () => store.persist());
+    on('ok', () => { edit.blur(); store.commit(); openTool(null); });
+    on('cancel', () => {
+        edit.blur();
+        if (app.snapshot) {
+            change({ ...app.snapshot, ui: store.data.ui });
+            refreshThumbs();
+        }
+        openTool(null);
+    });
+    on('dl', () => void download());
+    on('sh', () => void share());
+    on('help', () => $('guide').showModal());
+    document.addEventListener('paste', (e) => { const f = e.clipboardData?.files[0]; if (f?.type.startsWith('image/'))
+        usePhoto(f, true); });
+    document.addEventListener('dragover', (e) => e.preventDefault());
+    document.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const f = e.dataTransfer?.files[0];
+        if (f?.type.startsWith('image/'))
+            usePhoto(f, true);
+    });
+}
+async function start() {
+    buildChoosers();
+    bindEvents();
+    setupGestures();
+    openTool('style');
+    syncUI();
+    await render();
+    refreshThumbs();
+    const saved = await photoDb.load();
+    if (saved)
+        usePhoto(saved, false);
+    void document.fonts.ready.then(() => { schedule(); refreshThumbs(); });
+    // অ্যাপ হিসেবে ইনস্টল ও অফলাইন — শুধু ওয়েবে হোস্ট করলে কাজ করে
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = 'manifest.webmanifest';
+        document.head.appendChild(link);
+        navigator.serviceWorker.register('sw.js').catch(() => { });
+    }
+}
+void start();
+
+})();
+</script>
+</body>
+</html>
