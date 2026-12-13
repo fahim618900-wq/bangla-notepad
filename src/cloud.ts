@@ -1,12 +1,12 @@
 let cloudUser: { id: string; name: string; email: string } | null = null;
 let cloudMode: "login" | "register" = "login";
-let currentCloudId = null;
+let currentCloudId: string | null = null;
 
 async function cloudRequest(path: string, options: RequestInit = {}): Promise<any> {
   const response = await fetch(path, {
     ...options,
     credentials: "same-origin",
-    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+    headers: { "Content-Type": "application/json" },
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || "অনুরোধটি সম্পন্ন হয়নি।");
@@ -24,8 +24,8 @@ function cloudModeSet(mode: "login" | "register") {
   $("cloudModeToggle").textContent = mode === "register" ? "আগে থেকেই অ্যাকাউন্ট আছে? লগইন" : "নতুন অ্যাকাউন্ট তৈরি করুন";
   cloudStatus("");
 }
-function blobToDataUrl(blob: Blob) {
-  return new Promise((resolve, reject) => {
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
     reader.onerror = () => reject(new Error("ছবি পড়া যায়নি।"));
@@ -90,30 +90,30 @@ async function cloudCheckSession() {
 }
 async function cloudSubmitAuth(event: SubmitEvent) {
   event.preventDefault();
-  const submit = $("cloudSubmit");
+  const submit = $<HTMLButtonElement>("cloudSubmit");
   submit.disabled = true;
   try {
     const payload: Record<string, string> = {
-      email: $("cloudEmail").value.trim(),
-      password: $("cloudPassword").value,
+      email: $<HTMLInputElement>("cloudEmail").value.trim(),
+      password: $<HTMLInputElement>("cloudPassword").value,
     };
-    if (cloudMode === "register") payload.name = $("cloudName").value.trim();
+    if (cloudMode === "register") payload.name = $<HTMLInputElement>("cloudName").value.trim();
     const result = await cloudRequest("/api/auth/" + (cloudMode === "register" ? "register" : "login"), {
       method: "POST", body: JSON.stringify(payload),
     });
     cloudUser = result.user;
-    $("cloudPassword").value = "";
+    $<HTMLInputElement>("cloudPassword").value = "";
     await cloudRenderUser();
     cloudStatus("সফলভাবে লগইন হয়েছে।");
   } catch (error) {
-    cloudStatus(error.message, true);
+    cloudStatus((error as Error).message, true);
   } finally { submit.disabled = false; }
 }
 async function cloudSaveDesign() {
-  const button = $("cloudSave");
+  const button = $<HTMLButtonElement>("cloudSave");
   button.disabled = true;
   try {
-    const name = $("cloudDesignName").value.trim();
+    const name = $<HTMLInputElement>("cloudDesignName").value.trim();
     if (!name) throw new Error("ডিজাইনের একটি নাম লিখুন।");
     const photo = await photoDb.load();
     let photoDataUrl = photo ? await blobToDataUrl(photo) : null;
@@ -127,7 +127,7 @@ async function cloudSaveDesign() {
     cloudStatus("ডিজাইন ক্লাউডে সংরক্ষিত হয়েছে।");
     await cloudRefreshDesigns();
   } catch (error) {
-    cloudStatus(error.message, true);
+    cloudStatus((error as Error).message, true);
   } finally { button.disabled = false; }
 }
 async function cloudLoadDesign(id: string) {
@@ -147,7 +147,7 @@ async function cloudLoadDesign(id: string) {
       refreshThumbs();
     }
     cloudStatus("ডিজাইনটি খোলা হয়েছে।");
-  } catch (error) { cloudStatus(error.message, true); }
+  } catch (error) { cloudStatus((error as Error).message, true); }
 }
 async function cloudDeleteDesign(id: string) {
   if (!window.confirm("এই সংরক্ষিত ডিজাইনটি মুছে ফেলবেন?")) return;
@@ -156,7 +156,7 @@ async function cloudDeleteDesign(id: string) {
     if (currentCloudId === id) currentCloudId = null;
     cloudStatus("ডিজাইন মুছে ফেলা হয়েছে।");
     await cloudRefreshDesigns();
-  } catch (error) { cloudStatus(error.message, true); }
+  } catch (error) { cloudStatus((error as Error).message, true); }
 }
 async function cloudLogout() {
   try {
@@ -165,7 +165,7 @@ async function cloudLogout() {
     currentCloudId = null;
     await cloudRenderUser();
     cloudStatus("লগআউট হয়েছে।");
-  } catch (error) { cloudStatus(error.message, true); }
+  } catch (error) { cloudStatus((error as Error).message, true); }
 }
 function setupCloudUI() {
   $("accountBtn").addEventListener("click", () => {
