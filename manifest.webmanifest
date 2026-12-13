@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "নিউজ পোস্ট স্টুডিও",
+  "short_name": "পোস্ট স্টুডিও",
+  "description": "বাংলা নিউজ পোস্ট তৈরির অ্যাপ — ডেভেলপার: আব্দুল্লাহ ফাহিম",
+  "lang": "bn",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0b0d",
+  "theme_color": "#ffffff",
+  "categories": ["photo", "news", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
